@@ -1,5 +1,8 @@
 import glob, json, os, re
 # Sweetheart: minimal offline companion; reply + remember only.
+# Paths come from the harness env (process driver) or /input,/output (docker).
+D = os.getenv('MAKEFUN_INPUT_DIR', '/input')
+O = os.getenv('MAKEFUN_OUTPUT_DIR', '/output')
 
 def words(s):
     return re.findall(r'[^\W_]+', s)
@@ -11,7 +14,7 @@ def is_name(w):
 PICK = {'happy': 'yay', 'sad': 'hug', 'tired': 'nap', 'anxious': 'calm',
         'angry': 'vent', 'excited': 'hype', 'lonely': 'alone', 'bored': 'game'}
 
-inp = sorted(glob.glob('/input/*.in'))[0]
+inp = sorted(glob.glob(D + '/*.in'))[0]
 
 data = json.load(open(inp, encoding='utf-8'))
 name = data['name']
@@ -59,8 +62,8 @@ if msg_names:
         remember.append(cur)
     remember = remember[:10]
 
-outp = '/output/' + inp.split('/')[-1][:-3] + '.out'
-os.makedirs('/output', exist_ok=True)
+outp = O + '/' + inp.split('/')[-1][:-3] + '.out'
+os.makedirs(O, exist_ok=True)
 
 with open(outp, 'w', encoding='utf-8') as f:
     f.write(json.dumps({'reply': reply, 'remember': remember}, ensure_ascii=False) + '\n')
